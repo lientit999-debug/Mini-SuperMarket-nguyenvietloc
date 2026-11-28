@@ -30,11 +30,7 @@ Bài thực hành Buổi 1 – Lập trình Ứng dụng .NET Core: **Hệ thố
 
 ## Upload lên GitHub
 
-```bash
-git init
-git add .
-git commit -m "Buoi 1: Mini SuperMarket API + WinForms"
-git branch -M main
-git remote add origin https://github.com/<tai-khoan>/Mini-SuperMarket-hotensinhvien.git
-git push -u origin main
-```
+●	Họ tên sinh viên: [Nguyen Viet Loc]
+●	Mã sinh viên: [2124110205]
+●	Lớp học phần: [CCQ2411F]
+
