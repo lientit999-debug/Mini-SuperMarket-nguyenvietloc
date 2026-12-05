@@ -6,6 +6,7 @@ namespace MiniSupermarket.WinForms
         public FormMain()
         {
             InitializeComponent();
+            this.Text = $"Mini SuperMarket - Quyền hiện tại: {SessionManager.CurrentRole}";
         }
 
         private void btnCategories_Click(object sender, EventArgs e)
