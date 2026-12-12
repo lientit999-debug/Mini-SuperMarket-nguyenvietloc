@@ -19,15 +19,15 @@ Bài thực hành Buổi 1 + Buổi 2 – Lập trình Ứng dụng .NET Core: *
 
 - **`AuthController`**: `POST /api/auth/login` kiểm tra tài khoản và cấp JWT Token (HS256, hạn 2 giờ, chứa claim Name + Role).
 - **Cấu hình JWT** trong `Program.cs` (`AddAuthentication` + `AddJwtBearer`, `UseAuthentication()` trước `UseAuthorization()`); khóa bí mật đọc từ `JwtSettings:Secret` trong `appsettings.json`. Swagger UI có nút **Authorize** để dán `Bearer {token}`.
-- **`CategoriesController`**: gắn `[Authorize]`; thêm `GET /api/categories/admin-dashboard` (chỉ Admin) và `GET /api/categories/staff-pos` (Admin, Cashier).
+- **`CategoriesController`**: gắn `[Authorize]`, riêng `DELETE` chỉ **Admin**; thêm `GET /api/categories/admin-dashboard` (chỉ Admin) và `GET /api/categories/staff-pos` (Admin, Cashier).
 - **`CustomersController`**: `[Authorize(Roles = "Admin,Cashier")]` cho toàn bộ lớp, riêng `DELETE` chỉ **Admin**.
 - **Data Annotations** trên `Customer`: `[Required]`, `[StringLength]`, `[RegularExpression]` (SĐT 10 số, bắt đầu bằng 0), `[Range]` (điểm tích lũy ≥ 0) → dữ liệu sai trả về `400 BadRequest`.
-- **WinForms**: `SessionManager` (lưu Token + Role), `ApiClientService`, `FormLogin` (màn hình khởi chạy đầu tiên), mọi lời gọi API trong `FormCategoryManagement` / `FormCustomerManagement` đều gắn `Authorization: Bearer ...` qua `GetAuthenticatedClient()`; `FormCustomerManagement` khóa nút **Xóa** khi đăng nhập bằng Cashier.
+- **WinForms**: `SessionManager` (lưu Token + Role), `ApiClientService`, `FormLogin` (màn hình khởi chạy đầu tiên), mọi lời gọi API trong `FormCategoryManagement` / `FormCustomerManagement` đều gắn `Authorization: Bearer ...` qua `GetAuthenticatedClient()`; `FormCategoryManagement` và `FormCustomerManagement` khóa nút **Xóa** khi đăng nhập bằng Cashier; `FormMain` có nút **Đăng xuất** (xóa Token trong `SessionManager`, đóng các form quản lý và quay về `FormLogin`).
 
 | Tài khoản | Mật khẩu | Vai trò |
 |---|---|---|
 | `admin` | `123456` | Admin (toàn quyền) |
-| `cashier` | `123456` | Cashier (không được xóa khách hàng, không vào `admin-dashboard`) |
+| `cashier` | `123456` | Cashier (không được xóa nhóm hàng và khách hàng, không vào `admin-dashboard`) |
 
 ### Kịch bản kiểm thử trên Swagger
 
@@ -39,8 +39,8 @@ Bài thực hành Buổi 1 + Buổi 2 – Lập trình Ứng dụng .NET Core: *
 | Đăng nhập `admin`, `GET /api/categories/admin-dashboard` | `200 OK` |
 | `GET /api/customers` khi chưa có Token | `401 Unauthorized` |
 | `POST /api/customers` với SĐT `12345` hoặc `RewardPoints = -10` | `400 BadRequest` kèm thông báo lỗi |
-| `cashier` gọi `DELETE /api/customers/1` | `403 Forbidden` |
-| `admin` gọi `DELETE /api/customers/1` | `204 No Content` |
+| `cashier` gọi `DELETE /api/customers/1` hoặc `DELETE /api/categories/1` | `403 Forbidden` |
+| `admin` gọi `DELETE /api/customers/1` hoặc `DELETE /api/categories/1` | `204 No Content` |
 
 ## Yêu cầu
 

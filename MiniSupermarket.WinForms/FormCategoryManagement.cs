@@ -30,6 +30,16 @@ namespace MiniSupermarket.WinForms
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
+            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa nhóm hàng
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
+            // Hiển thị thông tin vai trò đang đăng nhập trên tiêu đề Form
+            this.Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+
             await LoadDataAsync();
         }
 

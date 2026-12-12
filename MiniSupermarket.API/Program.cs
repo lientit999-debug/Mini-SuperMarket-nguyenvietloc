@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -24,11 +26,20 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// Lấy chuỗi kết nối từ appsettings.json
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// Đăng ký DbContext sử dụng SQL Server qua cơ chế Dependency Injection (DI)
+builder.Services.AddDbContext<SupermarketDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
 // Thêm Controllers và dịch vụ Swagger Gen
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Beauty Mart API", Version = "v1" });
+
     // Hiện nút Authorize (ổ khóa) trên Swagger UI để dán token: Bearer eyJhbGciOi...
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
