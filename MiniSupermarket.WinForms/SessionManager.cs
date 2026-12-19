@@ -10,14 +10,20 @@ namespace MiniSupermarket.WinForms
         // Lưu trữ JWT Token nhận từ Server sau khi đăng nhập thành công
         public static string JwtToken { get; set; } = string.Empty;
 
-        // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
+        // Lưu trữ vai trò người dùng (Admin / Cashier / Warehouse) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
+
+        // [BUỔI 4] Tên đăng nhập và họ tên nhân viên đang đăng nhập (hiển thị trên FormMainShell, ghi vào hóa đơn)
+        public static string CurrentUsername { get; set; } = string.Empty;
+        public static string CurrentFullName { get; set; } = string.Empty;
 
         // Xóa phiên làm việc khi đăng xuất
         public static void Clear()
         {
             JwtToken = string.Empty;
             CurrentRole = string.Empty;
+            CurrentUsername = string.Empty;
+            CurrentFullName = string.Empty;
         }
     }
 
@@ -32,6 +38,19 @@ namespace MiniSupermarket.WinForms
             BaseAddress = new Uri(BaseUrl)
         };
 
+        // [BUỔI 4] HttpClient dùng chung, luôn được gắn Bearer Token mới nhất của phiên đăng nhập hiện tại
+        // (các Form Buổi 4 gọi: ApiClientService.Client.GetFromJsonAsync(...))
+        public static HttpClient Client
+        {
+            get
+            {
+                _client.DefaultRequestHeaders.Authorization = string.IsNullOrEmpty(SessionManager.JwtToken)
+                    ? null
+                    : new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+                return _client;
+            }
+        }
+
         // Hàm gọi API đăng nhập lấy Token
         public static async Task<bool> LoginAsync(string username, string password)
         {
@@ -42,8 +61,17 @@ namespace MiniSupermarket.WinForms
             {
                 var jsonString = await response.Content.ReadAsStringAsync();
                 using var doc = JsonDocument.Parse(jsonString);
-                SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
-                SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
+                var root = doc.RootElement;
+                SessionManager.JwtToken = root.GetProperty("token").GetString() ?? string.Empty;
+                SessionManager.CurrentRole = root.GetProperty("role").GetString() ?? string.Empty;
+
+                // [BUỔI 4] Lấy thêm username và họ tên (nếu Server có trả về)
+                SessionManager.CurrentUsername = root.TryGetProperty("username", out var u)
+                    ? (u.GetString() ?? username)
+                    : username;
+                SessionManager.CurrentFullName = root.TryGetProperty("fullName", out var f)
+                    ? (f.GetString() ?? string.Empty)
+                    : string.Empty;
                 return true;
             }
             return false;

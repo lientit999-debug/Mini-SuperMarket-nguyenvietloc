@@ -30,8 +30,8 @@ namespace MiniSupermarket.WinForms
                 {
                     MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    // Mở Form quản lý chính (menu Nhóm hàng / Khách hàng) và ẩn Form đăng nhập đi
-                    FormMain mainForm = new FormMain();
+                    // [BUỔI 4] Mở khung FormMainShell (Sidebar + Main Workspace) và ẩn Form đăng nhập đi
+                    FormMainShell mainForm = new FormMainShell();
                     this.Hide();
                     var result = mainForm.ShowDialog();
 
