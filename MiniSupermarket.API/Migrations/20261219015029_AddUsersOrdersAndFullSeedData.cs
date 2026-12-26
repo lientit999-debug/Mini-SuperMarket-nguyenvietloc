@@ -13,6 +13,11 @@ namespace MiniSupermarket.API.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Xóa bảng do migration đầu tạo, để tạo lại theo cấu trúc mới
+            migrationBuilder.DropTable(name: "Products");
+            migrationBuilder.DropTable(name: "Categories");
+            migrationBuilder.DropTable(name: "Customers");
+
             migrationBuilder.CreateTable(
                 name: "Categories",
                 columns: table => new

@@ -5,10 +5,14 @@ namespace MiniSupermarket.WinForms
     {
         // Biến lưu trữ Form con đang được kích hoạt hiển thị
         private Form? _activeForm = null;
+        private Button _btnInvoice = null!, _btnProductList = null!;
 
         public FormMainShell()
         {
             InitializeComponent();
+            lblTitle.UseMnemonic = false; // hiển thị đúng dấu & trên tiêu đề
+            _btnInvoice = AddMenuButton("🧾 Quản lý Hóa đơn", "QUẢN LÝ HÓA ĐƠN", () => new FormInvoiceManagement());
+            _btnProductList = AddMenuButton("🏷 Danh sách Sản phẩm", "DANH SÁCH SẢN PHẨM", () => new FormProductList());
         }
 
         private void FormMainShell_Load(object? sender, EventArgs e)
@@ -18,9 +22,25 @@ namespace MiniSupermarket.WinForms
 
             // 2. Kích hoạt phân quyền giao diện theo vai trò (Role-Based Access)
             ApplyRolePermissions(SessionManager.CurrentRole);
+            _btnInvoice.Visible = _btnProductList.Visible = SessionManager.CurrentRole is "Admin" or "Cashier";
 
             // 3. Mở màn hình mặc định tương ứng với vai trò
             OpenDefaultScreenByRole(SessionManager.CurrentRole);
+        }
+
+        // Thêm nút vào cuối Sidebar cho 2 chức năng bán hàng (Admin & Cashier)
+        private Button AddMenuButton(string text, string title, Func<Form> create)
+        {
+            var btn = new Button
+            {
+                Text = text, Dock = DockStyle.Top, Height = 45, FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
+                Font = btnPOS.Font, Padding = btnPOS.Padding, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand
+            };
+            btn.FlatAppearance.BorderSize = 0;
+            btn.Click += (_, _) => { if (HasAnyRole("Admin", "Cashier")) OpenChildForm(create(), title, btn); };
+            panelSidebar.Controls.Add(btn);
+            panelSidebar.Controls.SetChildIndex(btn, 0);
+            return btn;
         }
 
         /// <summary>
@@ -44,6 +64,7 @@ namespace MiniSupermarket.WinForms
             panelMainContent.Controls.Add(childForm);        // Thêm form mới vào vùng chứa
             panelMainContent.Tag = childForm;
             lblTitle.Text = screenTitle;                     // Đồng bộ tên màn hình trên Header
+            UiHelper.Beautify(childForm);
             childForm.BringToFront();
             childForm.Show();
         }
@@ -84,7 +105,7 @@ namespace MiniSupermarket.WinForms
                     // Thu ngân: Chỉ truy cập màn hình Bán hàng (POS) và Khách hàng
                     btnPOS.Visible = true;
                     btnCustomer.Visible = true;
-                    btnCategory.Visible = false;
+                    btnCategory.Visible = true;
                     btnProduct.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
@@ -145,7 +166,7 @@ namespace MiniSupermarket.WinForms
         // 1. Quản lý Danh mục (Admin & Warehouse)
         private void btnCategory_Click(object? sender, EventArgs e)
         {
-            if (!HasAnyRole("Admin", "Warehouse")) return;
+            if (!HasAnyRole("Admin", "Warehouse", "Cashier")) return;
             OpenChildForm(new FormCategoryManagement(), "QUẢN LÝ DANH MỤC NHÓM HÀNG", btnCategory);
         }
 

@@ -5,9 +5,18 @@ namespace MiniSupermarket.WinForms
     // Báo cáo doanh thu nhanh (Chỉ Admin) - bài tập mở rộng: phân quyền hai lớp
     public partial class FormQuickReport : Form
     {
+        private readonly DataGridView _dgvCashier = new()
+        {
+            Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, BackgroundColor = Color.White
+        };
+
         public FormQuickReport()
         {
             InitializeComponent();
+            // [BUỔI 5] Lưới doanh thu theo thu ngân (Stored Procedure)
+            Controls.Add(_dgvCashier);
+            _dgvCashier.BringToFront();
         }
 
         private async void FormQuickReport_Load(object? sender, EventArgs e)
@@ -22,11 +31,25 @@ namespace MiniSupermarket.WinForms
 
             dtpReportDate.Value = DateTime.Today;
             await RunReportAsync();
+            await LoadCashierRevenueAsync();
         }
 
         private async void btnRunReport_Click(object? sender, EventArgs e)
         {
             await RunReportAsync();
+        }
+
+        private async Task LoadCashierRevenueAsync()
+        {
+            try
+            {
+                var res = await ApiClientService.Client.GetFromJsonAsync<CashierReportDto>("reports/revenue-by-cashier");
+                _dgvCashier.DataSource = res?.Data;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không tải được doanh thu theo thu ngân (đã chạy script Buổi 5 chưa?): " + ex.Message);
+            }
         }
 
         private async Task RunReportAsync()

@@ -8,19 +8,53 @@ namespace MiniSupermarket.WinForms
     {
         private readonly List<CartItemDto> _cart = new();
         private string _lastLookedUpPhone = string.Empty;
+        private readonly DataGridView _products = UiHelper.Grid();
 
         public FormPOS()
         {
             InitializeComponent();
             SetupCartGrid();
+            var productPanel = new Panel { Dock = DockStyle.Bottom, Height = 290, Padding = new Padding(0, 10, 0, 0), BackColor = Color.FromArgb(244, 245, 247) };
+            var productTitle = new Label
+            {
+                Text = "SẢN PHẨM  •  nhấp đúp để thêm vào giỏ", Dock = DockStyle.Top, Height = 36,
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), BackColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(8, 0, 0, 0)
+            };
+            productPanel.Controls.Add(_products);
+            productPanel.Controls.Add(productTitle);
+            panelLeft.Controls.Add(productPanel);
+            panelLeft.Controls.SetChildIndex(productPanel, 1); // sau giỏ hàng, trước ô quét mã
+            _products.CellDoubleClick += async (_, e) =>
+            {
+                if (e.RowIndex >= 0 && _products.Rows[e.RowIndex].DataBoundItem is ProductDto item)
+                    await AddProductToCartByBarcodeAsync(item.Barcode);
+            };
             this.KeyPreview = true; // để bắt phím tắt F9 ở mức Form
         }
 
-        private void FormPOS_Load(object? sender, EventArgs e)
+        private async void FormPOS_Load(object? sender, EventArgs e)
         {
             lblCustomerName.Text = "Khách vãng lai";
             UpdateCartDisplay();
             txtBarcode.Focus();
+            await LoadProductListAsync();
+        }
+
+        // Danh sách sản phẩm: nhấp đúp để thêm vào giỏ
+        private async Task LoadProductListAsync()
+        {
+            try
+            {
+                _products.DataSource = await ApiClientService.Client.GetFromJsonAsync<List<ProductDto>>("products");
+                UiHelper.Headers(_products, ("Barcode", "Mã vạch"), ("ProductName", "Tên sản phẩm"),
+                    ("Price", "Giá"), ("StockQuantity", "Tồn"));
+                foreach (var (name, weight) in new[] { ("Barcode", 24f), ("ProductName", 52f), ("Price", 14f), ("StockQuantity", 10f) })
+                    if (_products.Columns[name] is { } column) column.FillWeight = weight;
+                foreach (var name in new[] { "ProductId", "CategoryId", "CategoryName" })
+                    if (_products.Columns[name] is { } col) col.Visible = false;
+            }
+            catch (Exception ex) { MessageBox.Show("Không tải được sản phẩm: " + ex.Message); }
         }
 
         private void SetupCartGrid()
@@ -219,7 +253,7 @@ namespace MiniSupermarket.WinForms
             btnCheckout.Enabled = false;
             try
             {
-                var response = await ApiClientService.Client.PostAsJsonAsync("orders/checkout", orderRequest);
+                var response = await ApiClientService.Client.PostAsJsonAsync("checkout", orderRequest);
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<CheckoutResultDto>();
@@ -231,6 +265,7 @@ namespace MiniSupermarket.WinForms
                     }
                     MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     ResetOrder();
+                    await LoadProductListAsync(); // cập nhật tồn kho
                 }
                 else
                 {

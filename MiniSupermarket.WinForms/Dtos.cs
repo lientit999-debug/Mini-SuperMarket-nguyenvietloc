@@ -50,4 +50,14 @@ namespace MiniSupermarket.WinForms
         public string BestSellerName { get; set; } = string.Empty;
         public int BestSellerQuantity { get; set; }
     }
+
+    // [BUỔI 5] GET /api/reports/revenue-by-cashier (cả mọi thời gian)
+    public class CashierRevenueDto
+    {
+        public string CashierUsername { get; set; } = string.Empty;
+        public int TotalOrders { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public int TotalPointsAwarded { get; set; }
+    }
+    public class CashierReportDto { public List<CashierRevenueDto> Data { get; set; } = new(); }
 }

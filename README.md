@@ -61,3 +61,19 @@ Bài thực hành Buổi 1 + Buổi 2 – Lập trình Ứng dụng .NET Core: *
 ●	Mã sinh viên: [2124110205]
 ●	Lớp học phần: [CCQ2411F]
 
+
+## Buổi 5 – ADO.NET, Stored Procedure, Transaction
+
+1. Chạy `SQL/Buoi5_StoredProcedures.sql` trong SSMS.
+2. Chạy API, đăng nhập lấy token, bấm Authorize trên Swagger.
+3. API mới: `/api/ado-products/*`, `/api/reports/*`, `POST /api/checkout`, `DELETE /api/checkout/cancel/{id}`.
+4. POS gọi `/api/checkout`; màn Báo cáo (Admin) có thêm bảng doanh thu theo thu ngân (mọi thời gian).
+5. Console Tiết 1 và Tiết 4: `dotnet run --project Lab05_Tiet1_AdoNet`.
+
+Kiểm thử:
+
+| Trường hợp | Dữ liệu | Kết quả mong đợi |
+|---|---|---|
+| Thanh toán hợp lệ | `{"items":[{"productId":1,"quantity":2}]}` | 200, tồn kho giảm 2 |
+| Vượt tồn kho | thêm `{"productId":2,"quantity":9999}` | 400, không có gì thay đổi |
+| Mã vạch | `8936080010011` / `999999999999` | 200 / 404 |
